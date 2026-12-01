@@ -22,19 +22,19 @@ env:
       - RUNTIME
   # 1. Public variables (safe to commit)
   - variable: VITE_FIREBASE_API_KEY
-    value: 'AIzaSyBmsSuXNYdUWIafuokHXVjY9fL6SyVGe_Q'
+    value: 'AIzaSyAou5LkijMZz4j_ULPdoZy7zGrFYmccVX0'
   - variable: VITE_FIREBASE_AUTH_DOMAIN
-    value: 'project-a1d8640b-7060-47f8-929.firebaseapp.com'
+    value: 'project-a499b6f5-ddf5-4b31-b83.firebaseapp.com'
   - variable: VITE_FIREBASE_PROJECT_ID
-    value: 'project-a1d8640b-7060-47f8-929'
+    value: 'project-a499b6f5-ddf5-4b31-b83'
   - variable: VITE_FIREBASE_STORAGE_BUCKET
-    value: 'project-a1d8640b-7060-47f8-929.firebasestorage.app'
+    value: 'project-a499b6f5-ddf5-4b31-b83.firebasestorage.app'
   - variable: VITE_FIREBASE_MESSAGING_SENDER_ID
-    value: '1081651239029'
+    value: '671965170523'
   - variable: VITE_FIREBASE_APP_ID
-    value: '1:1081651239029:web:4a5c0887419af53276403c'
+    value: '1:671965170523:web:fd669208c80aba969f287e'
   - variable: VITE_FIREBASE_MEASUREMENT_ID
-    value: 'G-55SGBBM0ZN'
+    value: 'G-8HYW7KXSYJ'
   - variable: APP_FIREBASE_SERVICE_ACCOUNT_JSON
     secret: FIREBASE_SERVICE_ACCOUNT_JSON
     availability:
