@@ -1,13 +1,16 @@
 # Stage 1: Build stage
-FROM node:20-slim AS builder
+FROM node:22-slim AS builder
 
-# Install pnpm
-RUN npm install -g pnpm
+# Install pnpm v10 (matches lockfile & package.json pnpm.onlyBuiltDependencies)
+RUN npm install -g pnpm@10
+
+ENV PNPM_CONFIG_STRICT_DEP_BUILDS=false \
+    PNPM_CONFIG_DANGEROUSLY_ALLOW_ALL_BUILDS=true
 
 WORKDIR /app
 
 # Copy dependency manifests and Prisma files
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 COPY prisma.config.ts ./
 COPY prisma ./prisma/
 
@@ -43,15 +46,18 @@ ENV NODE_OPTIONS="--max-old-space-size=4096"
 RUN pnpm build
 
 # Stage 2: Production dependencies stage
-FROM node:20-slim AS prod-deps
+FROM node:22-slim AS prod-deps
 
-# Install pnpm
-RUN npm install -g pnpm
+# Install pnpm v10
+RUN npm install -g pnpm@10
+
+ENV PNPM_CONFIG_STRICT_DEP_BUILDS=false \
+    PNPM_CONFIG_DANGEROUSLY_ALLOW_ALL_BUILDS=true
 
 WORKDIR /app
 
 # Copy dependency manifests and Prisma files
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 COPY prisma.config.ts ./
 COPY prisma ./prisma/
 
@@ -63,7 +69,7 @@ RUN pnpm install --prod --frozen-lockfile
 # RUN pnpm prisma generate
 
 # Stage 3: Final runner stage
-FROM node:20-slim AS runner
+FROM node:22-slim AS runner
 
 WORKDIR /app
 
