@@ -72,9 +72,9 @@ export const getSearchProfileDetails = createServerFn({ method: 'GET' })
       API_PATH.RAG_SEARCH_API.GET_BASE_URL + API_PATH.RAG_SEARCH_API.PATH_URL
     const parsedSkills = data.skills
       ? data.skills
-          .split(',')
-          .map((s: string) => s.trim())
-          .filter(Boolean)
+        .split(',')
+        .map((s: string) => s.trim())
+        .filter(Boolean)
       : []
 
     const postData: any = {
@@ -839,7 +839,7 @@ export const getJobDescription = createServerFn({ method: 'GET' })
     try {
       const response = await openrouter.chat.send({
         chatGenerationParams: {
-          model: 'nvidia/nemotron-3-super-120b-a12b:free',
+          model: 'nvidia/nemotron-3.5-super-vl:free',
           messages: [
             {
               role: 'user',
@@ -916,9 +916,9 @@ Requirements:
       const cleaned =
         typeof raw === 'string'
           ? raw
-              .replace(/```json/gi, '')
-              .replace(/```/g, '')
-              .trim()
+            .replace(/```json/gi, '')
+            .replace(/```/g, '')
+            .trim()
           : JSON.stringify(raw)
 
       const parsed = JSON.parse(cleaned)
