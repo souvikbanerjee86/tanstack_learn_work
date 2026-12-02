@@ -15,7 +15,7 @@ export const API_PATH = {
   TRIGGER_INDEX: {
     GET_BASE_URL: 'https://trigger-index-api-671965170523.europe-west1.run.app',
     PATH_URL: '/api/trigger-indexing',
-    CORPUS_ID: '1939767209815441408',
+    CORPUS_ID: '8680851009477541888',
   },
   JOB_DETAILS: {
     GET_BASE_URL: 'https://jobs-list-api-671965170523.europe-west1.run.app',
