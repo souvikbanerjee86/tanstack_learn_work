@@ -126,7 +126,7 @@ export const API_PATH = {
   },
   ADMIN_USER_ACTIVITY: {
     GET_BASE_URL:
-      'https://admin-users-activity-api-671965170523.europe-west1.run.app',
+      'https://admin-users-activity-671965170523.europe-west1.run.app',
     PATH_URL: '/api/user-roles/',
   },
   INTERVIEW_CONFIG_SET: {
