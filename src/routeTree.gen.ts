@@ -16,6 +16,7 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardImportRouteImport } from './routes/dashboard/import'
 import { Route as DashboardDiscoverRouteImport } from './routes/dashboard/discover'
 import { Route as DashboardQuestionsIndexRouteImport } from './routes/dashboard/questions/index'
+import { Route as DashboardPsychometricIndexRouteImport } from './routes/dashboard/psychometric/index'
 import { Route as DashboardJobsIndexRouteImport } from './routes/dashboard/jobs/index'
 import { Route as DashboardInterviewIndexRouteImport } from './routes/dashboard/interview/index'
 import { Route as DashboardEmailSyncIndexRouteImport } from './routes/dashboard/email-sync/index'
@@ -66,6 +67,12 @@ const DashboardQuestionsIndexRoute = DashboardQuestionsIndexRouteImport.update({
   path: '/questions/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardPsychometricIndexRoute =
+  DashboardPsychometricIndexRouteImport.update({
+    id: '/psychometric/',
+    path: '/psychometric/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const DashboardJobsIndexRoute = DashboardJobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -162,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/email-sync/': typeof DashboardEmailSyncIndexRoute
   '/dashboard/interview/': typeof DashboardInterviewIndexRoute
   '/dashboard/jobs/': typeof DashboardJobsIndexRoute
+  '/dashboard/psychometric/': typeof DashboardPsychometricIndexRoute
   '/dashboard/questions/': typeof DashboardQuestionsIndexRoute
   '/dashboard/jobs/$id/edit': typeof DashboardJobsIdEditRoute
   '/dashboard/jobs/$id/': typeof DashboardJobsIdIndexRoute
@@ -183,6 +191,7 @@ export interface FileRoutesByTo {
   '/dashboard/email-sync': typeof DashboardEmailSyncIndexRoute
   '/dashboard/interview': typeof DashboardInterviewIndexRoute
   '/dashboard/jobs': typeof DashboardJobsIndexRoute
+  '/dashboard/psychometric': typeof DashboardPsychometricIndexRoute
   '/dashboard/questions': typeof DashboardQuestionsIndexRoute
   '/dashboard/jobs/$id/edit': typeof DashboardJobsIdEditRoute
   '/dashboard/jobs/$id': typeof DashboardJobsIdIndexRoute
@@ -208,6 +217,7 @@ export interface FileRoutesById {
   '/dashboard/email-sync/': typeof DashboardEmailSyncIndexRoute
   '/dashboard/interview/': typeof DashboardInterviewIndexRoute
   '/dashboard/jobs/': typeof DashboardJobsIndexRoute
+  '/dashboard/psychometric/': typeof DashboardPsychometricIndexRoute
   '/dashboard/questions/': typeof DashboardQuestionsIndexRoute
   '/dashboard/jobs/$id/edit': typeof DashboardJobsIdEditRoute
   '/dashboard/jobs/$id/': typeof DashboardJobsIdIndexRoute
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/dashboard/email-sync/'
     | '/dashboard/interview/'
     | '/dashboard/jobs/'
+    | '/dashboard/psychometric/'
     | '/dashboard/questions/'
     | '/dashboard/jobs/$id/edit'
     | '/dashboard/jobs/$id/'
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/dashboard/email-sync'
     | '/dashboard/interview'
     | '/dashboard/jobs'
+    | '/dashboard/psychometric'
     | '/dashboard/questions'
     | '/dashboard/jobs/$id/edit'
     | '/dashboard/jobs/$id'
@@ -278,6 +290,7 @@ export interface FileRouteTypes {
     | '/dashboard/email-sync/'
     | '/dashboard/interview/'
     | '/dashboard/jobs/'
+    | '/dashboard/psychometric/'
     | '/dashboard/questions/'
     | '/dashboard/jobs/$id/edit'
     | '/dashboard/jobs/$id/'
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       path: '/questions'
       fullPath: '/dashboard/questions/'
       preLoaderRoute: typeof DashboardQuestionsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/psychometric/': {
+      id: '/dashboard/psychometric/'
+      path: '/psychometric'
+      fullPath: '/dashboard/psychometric/'
+      preLoaderRoute: typeof DashboardPsychometricIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/jobs/': {
@@ -491,6 +511,7 @@ interface DashboardRouteRouteChildren {
   DashboardEmailSyncIndexRoute: typeof DashboardEmailSyncIndexRoute
   DashboardInterviewIndexRoute: typeof DashboardInterviewIndexRoute
   DashboardJobsIndexRoute: typeof DashboardJobsIndexRoute
+  DashboardPsychometricIndexRoute: typeof DashboardPsychometricIndexRoute
   DashboardQuestionsIndexRoute: typeof DashboardQuestionsIndexRoute
 }
 
@@ -509,6 +530,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardEmailSyncIndexRoute: DashboardEmailSyncIndexRoute,
   DashboardInterviewIndexRoute: DashboardInterviewIndexRoute,
   DashboardJobsIndexRoute: DashboardJobsIndexRoute,
+  DashboardPsychometricIndexRoute: DashboardPsychometricIndexRoute,
   DashboardQuestionsIndexRoute: DashboardQuestionsIndexRoute,
 }
 

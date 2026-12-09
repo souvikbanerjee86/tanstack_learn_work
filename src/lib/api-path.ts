@@ -155,5 +155,25 @@ export const API_PATH = {
       'https://interview-video-display-671965170523.europe-west1.run.app',
     PATH_URL: '/api/interview-video',
   },
+  PSYCHOMETRIC_TEMPLATES: {
+    GET_BASE_URL:
+      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+    PATH_URL: '/api/psychometric/templates',
+  },
+  PSYCHOMETRIC_QUESTIONS: {
+    GET_BASE_URL:
+      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+    PATH_URL: '/api/psychometric/questions',
+  },
+  PSYCHOMETRIC_ASSIGNMENTS: {
+    GET_BASE_URL:
+      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+    PATH_URL: '/api/psychometric/assignments',
+  },
+  PSYCHOMETRIC_RESULTS: {
+    GET_BASE_URL:
+      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+    PATH_URL: '/api/psychometric/results',
+  },
 }
 

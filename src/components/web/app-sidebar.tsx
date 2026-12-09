@@ -1,5 +1,6 @@
 import {
   BookMarkedIcon,
+  BrainCircuitIcon,
   CompassIcon,
   FileQuestionIcon,
   Import,
@@ -68,6 +69,12 @@ const navItems: NavPrimaryProps['items'] = linkOptions([
     title: 'Questions',
     to: '/dashboard/questions',
     icon: FileQuestionIcon,
+    activeOptions: { exact: false },
+  },
+  {
+    title: 'Psychometric',
+    to: '/dashboard/psychometric',
+    icon: BrainCircuitIcon,
     activeOptions: { exact: false },
   },
   {
