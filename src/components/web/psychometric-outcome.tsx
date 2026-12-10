@@ -73,33 +73,54 @@ export function PsychometricOutcome({ interviewId }: { interviewId: string }) {
         </div>
       </CardHeader>
       <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-        <div className="h-[260px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <RadarChart data={radarData}>
-              <PolarGrid className="stroke-border" />
-              <PolarAngleAxis
-                dataKey="trait"
-                tick={{ fill: 'currentColor', fontSize: 11 }}
-              />
-              <PolarRadiusAxis domain={[0, 100]} />
-              <Radar
-                name="Candidate"
-                dataKey="score"
-                stroke="hsl(var(--primary))"
-                fill="hsl(var(--primary))"
-                fillOpacity={0.3}
-              />
-              <Radar
-                name="Benchmark"
-                dataKey="benchmark"
-                stroke="hsl(var(--muted-foreground))"
-                fill="hsl(var(--muted-foreground))"
-                fillOpacity={0.1}
-              />
-              <Tooltip />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
+        {radarData.length >= 3 ? (
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={radarData}>
+                <PolarGrid className="stroke-border" />
+                <PolarAngleAxis
+                  dataKey="trait"
+                  tick={{ fill: 'currentColor', fontSize: 11 }}
+                />
+                <PolarRadiusAxis domain={[0, 100]} />
+                <Radar
+                  name="Candidate"
+                  dataKey="score"
+                  stroke="hsl(var(--primary))"
+                  fill="hsl(var(--primary))"
+                  fillOpacity={0.3}
+                />
+                <Radar
+                  name="Benchmark"
+                  dataKey="benchmark"
+                  stroke="hsl(var(--muted-foreground))"
+                  fill="hsl(var(--muted-foreground))"
+                  fillOpacity={0.1}
+                />
+                <Tooltip />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {result.traitResults.map((t) => (
+              <div key={t.traitId} className="space-y-1.5">
+                <div className="flex justify-between text-xs font-medium">
+                  <span className="text-foreground">{t.traitName}</span>
+                  <span className="font-mono text-muted-foreground">
+                    {t.score}% / {t.benchmark}% target
+                  </span>
+                </div>
+                <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{ width: `${Math.min(100, Math.max(0, t.score))}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="space-y-2">
           {result.traitResults.map((t) => (
             <div
