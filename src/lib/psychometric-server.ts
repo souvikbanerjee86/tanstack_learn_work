@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { queryOptions } from '@tanstack/react-query'
+import { OpenRouter } from '@openrouter/sdk'
 import { GoogleAuth } from 'google-auth-library'
 import { API_PATH } from './api-path'
 import type {
@@ -213,3 +214,72 @@ export const psychometricQuestionsQueryOptions = () =>
     queryKey: ['psychometric-questions'],
     queryFn: () => getPsychometricQuestionsFn(),
   })
+
+export const generatePsychometricQuestionFn = createServerFn({ method: 'POST' })
+  .inputValidator(
+    (data: {
+      framework: string
+      traitName: string
+      type: 'likert' | 'forced_choice' | 'sjt'
+    }) => data,
+  )
+  .handler(
+    async ({
+      data,
+    }): Promise<{
+      prompt: string
+      options: string[]
+      expectedOptionIndex?: number
+    }> => {
+      const openrouter = new OpenRouter({
+        apiKey: process.env.APP_OPENROUTER_KEY,
+      })
+
+      const isLikert = data.type === 'likert'
+      const instruction = isLikert
+        ? `Generate 1 concise ${data.framework} psychometric statement measuring "${data.traitName}". Return ONLY valid JSON: {"prompt":"...","options":["Strongly Disagree","Disagree","Neutral","Agree","Strongly Agree"]}`
+        : `Generate 1 concise ${data.type.toUpperCase()} psychometric question measuring "${data.traitName}" (${data.framework}) with 4 choices and the best choice index (0-3). Return ONLY valid JSON: {"prompt":"...","options":["...","...","...","..."],"expectedOptionIndex":0}`
+
+      try {
+        const response = await openrouter.chat.send({
+          chatGenerationParams: {
+            model: 'nvidia/nemotron-3.5-super-vl:free',
+            messages: [{ role: 'user', content: instruction }],
+          },
+        })
+        const raw = response.choices?.[0]?.message?.content
+        const text = typeof raw === 'string' ? raw : JSON.stringify(raw ?? '')
+        const jsonMatch = text.match(/\{[\s\S]*\}/)
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0])
+          if (parsed.prompt && Array.isArray(parsed.options)) {
+            return {
+              prompt: String(parsed.prompt),
+              options: parsed.options.map(String),
+              expectedOptionIndex:
+                typeof parsed.expectedOptionIndex === 'number'
+                  ? parsed.expectedOptionIndex
+                  : undefined,
+            }
+          }
+        }
+      } catch (err) {
+        console.error('AI psychometric generation error:', err)
+      }
+
+      return {
+        prompt: isLikert
+          ? `I consistently demonstrate ${data.traitName.toLowerCase()} even when working under tight deadlines.`
+          : `You notice a teammate struggling with a critical deliverable related to ${data.traitName.toLowerCase()}. What do you do?`,
+        options: isLikert
+          ? ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree']
+          : [
+              'Offer structured help and align on priorities',
+              'Take over the task without telling them',
+              'Wait until the deadline passes to escalate',
+              'Ignore it and focus only on your own work',
+            ],
+        expectedOptionIndex: isLikert ? undefined : 0,
+      }
+    },
+  )

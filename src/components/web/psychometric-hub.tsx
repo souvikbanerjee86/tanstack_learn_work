@@ -8,6 +8,8 @@ import {
   LayersIcon,
   PlusIcon,
   SlidersHorizontalIcon,
+  SparklesIcon,
+  Trash2Icon,
 } from 'lucide-react'
 import {
   PolarAngleAxis,
@@ -49,6 +51,7 @@ import {
 import {
   createPsychometricQuestionFn,
   createPsychometricTemplateFn,
+  generatePsychometricQuestionFn,
   psychometricQuestionsQueryOptions,
   psychometricTemplatesQueryOptions,
   savePsychometricAssignmentFn,
@@ -87,10 +90,14 @@ export function PsychometricHub() {
   const [qPrompt, setQPrompt] = useState('')
   const [qType, setQType] = useState<PsychometricQuestionType>('likert')
   const [qTraitId, setQTraitId] = useState('t-consc')
-  const [qOptionsText, setQOptionsText] = useState(
-    'Strongly Disagree\nDisagree\nNeutral\nAgree\nStrongly Agree',
-  )
-  const [qExpectedIdx, setQExpectedIdx] = useState<string>('none')
+  const [qOptions, setQOptions] = useState<string[]>([
+    'Strongly Disagree',
+    'Disagree',
+    'Neutral',
+    'Agree',
+    'Strongly Agree',
+  ])
+  const [qExpectedIdx, setQExpectedIdx] = useState<number | null>(null)
   const [qReverseScored, setQReverseScored] = useState(false)
 
   // Assignment form state
@@ -127,6 +134,21 @@ export function PsychometricHub() {
       setAssignTargetId('')
     },
     onError: () => toast.error('Failed to save assignment'),
+  })
+
+  const generateQuestionMutation = useMutation({
+    mutationFn: generatePsychometricQuestionFn,
+    onSuccess: (res) => {
+      setQPrompt(res.prompt)
+      setQOptions(res.options)
+      setQExpectedIdx(
+        typeof res.expectedOptionIndex === 'number'
+          ? res.expectedOptionIndex
+          : null,
+      )
+      toast.success('AI generated question & choices')
+    },
+    onError: () => toast.error('Failed to generate question with AI'),
   })
 
   const activeTemplate: PsychometricTemplate | undefined =
@@ -421,9 +443,35 @@ export function PsychometricHub() {
                     Attach a new item to {activeTemplate?.name}.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 py-2">
+                <div className="grid gap-4 py-2 max-h-[70vh] overflow-y-auto pr-1">
                   <div className="grid gap-2">
-                    <Label htmlFor="q-prompt">Prompt</Label>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="q-prompt">Prompt</Label>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        disabled={generateQuestionMutation.isPending}
+                        onClick={() => {
+                          const traitName =
+                            activeTemplate?.traits.find((t) => t.id === qTraitId)
+                              ?.name ?? 'Core Fit'
+                          generateQuestionMutation.mutate({
+                            data: {
+                              framework: activeTemplate?.framework ?? 'BIG_FIVE',
+                              traitName,
+                              type: qType,
+                            },
+                          })
+                        }}
+                        className="h-7 text-xs active:scale-[0.98] transition-transform"
+                      >
+                        <SparklesIcon className="h-3.5 w-3.5 mr-1.5 text-primary" />
+                        {generateQuestionMutation.isPending
+                          ? 'Generating...'
+                          : 'Generate with AI'}
+                      </Button>
+                    </div>
                     <Input
                       id="q-prompt"
                       placeholder="Enter statement or scenario..."
@@ -471,37 +519,61 @@ export function PsychometricHub() {
                     </div>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="q-options">Choices (one per line)</Label>
-                    <textarea
-                      id="q-options"
-                      rows={4}
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
-                      value={qOptionsText}
-                      onChange={(e) => setQOptionsText(e.target.value)}
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="grid gap-2">
-                      <Label>Expected / Best Answer</Label>
-                      <Select value={qExpectedIdx} onValueChange={setQExpectedIdx}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">None (Likert scale)</SelectItem>
-                          {qOptionsText
-                            .split('\n')
-                            .map((o) => o.trim())
-                            .filter(Boolean)
-                            .map((opt, i) => (
-                              <SelectItem key={i} value={String(i)}>
-                                #{i + 1}: {opt.slice(0, 28)}
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
+                    <div className="flex items-center justify-between">
+                      <Label>Choices (select radio if there is a best answer)</Label>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 text-xs"
+                        onClick={() => setQOptions([...qOptions, ''])}
+                      >
+                        <PlusIcon className="h-3.5 w-3.5 mr-1" />
+                        Add Choice
+                      </Button>
                     </div>
-                    <div className="flex items-center gap-2 pt-6">
+                    <div className="space-y-2">
+                      {qOptions.map((opt, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="expected-choice"
+                            title="Mark as expected/best answer"
+                            checked={qExpectedIdx === idx}
+                            onChange={() =>
+                              setQExpectedIdx(qExpectedIdx === idx ? null : idx)
+                            }
+                            className="h-4 w-4 accent-primary shrink-0"
+                          />
+                          <Input
+                            value={opt}
+                            placeholder={`Choice ${idx + 1}`}
+                            onChange={(e) => {
+                              const next = [...qOptions]
+                              next[idx] = e.target.value
+                              setQOptions(next)
+                            }}
+                          />
+                          {qOptions.length > 2 && (
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                              onClick={() => {
+                                setQOptions(qOptions.filter((_, i) => i !== idx))
+                                if (qExpectedIdx === idx) setQExpectedIdx(null)
+                              }}
+                            >
+                              <Trash2Icon className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center gap-2">
                       <input
                         id="q-reverse"
                         type="checkbox"
@@ -509,19 +581,30 @@ export function PsychometricHub() {
                         onChange={(e) => setQReverseScored(e.target.checked)}
                         className="h-4 w-4 accent-primary"
                       />
-                      <Label htmlFor="q-reverse">Reverse Scored</Label>
+                      <Label htmlFor="q-reverse">Reverse Scored (Likert)</Label>
                     </div>
+                    {qExpectedIdx !== null && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 text-xs text-muted-foreground"
+                        onClick={() => setQExpectedIdx(null)}
+                      >
+                        Clear Best Answer
+                      </Button>
+                    )}
                   </div>
                 </div>
                 <DialogFooter>
                   <Button
                     disabled={
                       qPrompt.trim().length < 10 ||
+                      qOptions.filter((o) => o.trim()).length < 2 ||
                       createQuestionMutation.isPending
                     }
                     onClick={() => {
-                      const parsedOptions = qOptionsText
-                        .split('\n')
+                      const cleanOptions = qOptions
                         .map((o) => o.trim())
                         .filter(Boolean)
                       createQuestionMutation.mutate({
@@ -531,20 +614,9 @@ export function PsychometricHub() {
                           type: qType,
                           traitId: qTraitId,
                           reverseScored: qReverseScored,
-                          options:
-                            parsedOptions.length >= 2
-                              ? parsedOptions
-                              : [
-                                  'Strongly Disagree',
-                                  'Disagree',
-                                  'Neutral',
-                                  'Agree',
-                                  'Strongly Agree',
-                                ],
+                          options: cleanOptions,
                           expectedOptionIndex:
-                            qExpectedIdx === 'none'
-                              ? undefined
-                              : Number(qExpectedIdx),
+                            qExpectedIdx !== null ? qExpectedIdx : undefined,
                         },
                       })
                     }}
