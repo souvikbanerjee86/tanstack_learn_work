@@ -157,22 +157,26 @@ export const API_PATH = {
   },
   PSYCHOMETRIC_TEMPLATES: {
     GET_BASE_URL:
-      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+      process.env.PSYCHOMETRIC_API_URL ||
+      'https://psychometric-api-671965170523.europe-west1.run.app',
     PATH_URL: '/api/psychometric/templates',
   },
   PSYCHOMETRIC_QUESTIONS: {
     GET_BASE_URL:
-      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+      process.env.PSYCHOMETRIC_API_URL ||
+      'https://psychometric-api-671965170523.europe-west1.run.app',
     PATH_URL: '/api/psychometric/questions',
   },
   PSYCHOMETRIC_ASSIGNMENTS: {
     GET_BASE_URL:
-      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+      process.env.PSYCHOMETRIC_API_URL ||
+      'https://psychometric-api-671965170523.europe-west1.run.app',
     PATH_URL: '/api/psychometric/assignments',
   },
   PSYCHOMETRIC_RESULTS: {
     GET_BASE_URL:
-      process.env.PSYCHOMETRIC_API_URL || 'http://127.0.0.1:8000',
+      process.env.PSYCHOMETRIC_API_URL ||
+      'https://psychometric-api-671965170523.europe-west1.run.app',
     PATH_URL: '/api/psychometric/results',
   },
 }

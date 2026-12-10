@@ -16,6 +16,7 @@ import type {
   MovementOutcomeResponse,
 } from '@/lib/types'
 import { SecondChanceDialog } from '@/components/web/second-chance-dialog'
+import { PsychometricOutcome } from '@/components/web/psychometric-outcome'
 import {
   AnswerOutcome,
   interviewAnswerQueryOptions,
@@ -325,6 +326,7 @@ function RouteComponent() {
 
         {/* --- Main Audit Content --- */}
         <div className="relative space-y-8">
+          <PsychometricOutcome interviewId={id} />
           <Suspense fallback={<InterviewFeedbackSkeleton />}>
             <AnswerOutcome
               email={email}

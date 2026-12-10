@@ -51,6 +51,7 @@ import {
   createPsychometricTemplateFn,
   psychometricQuestionsQueryOptions,
   psychometricTemplatesQueryOptions,
+  savePsychometricAssignmentFn,
 } from '@/lib/psychometric-server'
 import type {
   PsychometricFramework,
@@ -71,7 +72,7 @@ export function PsychometricHub() {
     templates[0]?.id ?? 'tpl-big5-eng',
   )
   const [activeTab, setActiveTab] = useState<
-    'templates' | 'questions' | 'benchmarks'
+    'templates' | 'questions' | 'benchmarks' | 'assignments'
   >('templates')
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false)
   const [questionDialogOpen, setQuestionDialogOpen] = useState(false)
@@ -86,6 +87,16 @@ export function PsychometricHub() {
   const [qPrompt, setQPrompt] = useState('')
   const [qType, setQType] = useState<PsychometricQuestionType>('likert')
   const [qTraitId, setQTraitId] = useState('t-consc')
+  const [qOptionsText, setQOptionsText] = useState(
+    'Strongly Disagree\nDisagree\nNeutral\nAgree\nStrongly Agree',
+  )
+  const [qExpectedIdx, setQExpectedIdx] = useState<string>('none')
+  const [qReverseScored, setQReverseScored] = useState(false)
+
+  // Assignment form state
+  const [assignTargetType, setAssignTargetType] = useState<'JOB' | 'CANDIDATE'>('JOB')
+  const [assignTargetId, setAssignTargetId] = useState('')
+  const [assignEnabled, setAssignEnabled] = useState(true)
 
   const createTemplateMutation = useMutation({
     mutationFn: createPsychometricTemplateFn,
@@ -107,6 +118,15 @@ export function PsychometricHub() {
       setQPrompt('')
     },
     onError: () => toast.error('Failed to add question'),
+  })
+
+  const saveAssignmentMutation = useMutation({
+    mutationFn: savePsychometricAssignmentFn,
+    onSuccess: () => {
+      toast.success('Psychometric assignment saved')
+      setAssignTargetId('')
+    },
+    onError: () => toast.error('Failed to save assignment'),
   })
 
   const activeTemplate: PsychometricTemplate | undefined =
@@ -303,6 +323,7 @@ export function PsychometricHub() {
               { id: 'templates', label: 'Templates' },
               { id: 'questions', label: 'Question Bank' },
               { id: 'benchmarks', label: 'Trait Benchmarks' },
+              { id: 'assignments', label: 'Assignments' },
             ] as const
           ).map((tab) => (
             <Button
@@ -449,6 +470,48 @@ export function PsychometricHub() {
                       </Select>
                     </div>
                   </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="q-options">Choices (one per line)</Label>
+                    <textarea
+                      id="q-options"
+                      rows={4}
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
+                      value={qOptionsText}
+                      onChange={(e) => setQOptionsText(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label>Expected / Best Answer</Label>
+                      <Select value={qExpectedIdx} onValueChange={setQExpectedIdx}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None (Likert scale)</SelectItem>
+                          {qOptionsText
+                            .split('\n')
+                            .map((o) => o.trim())
+                            .filter(Boolean)
+                            .map((opt, i) => (
+                              <SelectItem key={i} value={String(i)}>
+                                #{i + 1}: {opt.slice(0, 28)}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-center gap-2 pt-6">
+                      <input
+                        id="q-reverse"
+                        type="checkbox"
+                        checked={qReverseScored}
+                        onChange={(e) => setQReverseScored(e.target.checked)}
+                        className="h-4 w-4 accent-primary"
+                      />
+                      <Label htmlFor="q-reverse">Reverse Scored</Label>
+                    </div>
+                  </div>
                 </div>
                 <DialogFooter>
                   <Button
@@ -456,24 +519,35 @@ export function PsychometricHub() {
                       qPrompt.trim().length < 10 ||
                       createQuestionMutation.isPending
                     }
-                    onClick={() =>
+                    onClick={() => {
+                      const parsedOptions = qOptionsText
+                        .split('\n')
+                        .map((o) => o.trim())
+                        .filter(Boolean)
                       createQuestionMutation.mutate({
                         data: {
                           templateId: activeTemplate?.id ?? 'tpl-big5-eng',
                           prompt: qPrompt.trim(),
                           type: qType,
                           traitId: qTraitId,
-                          reverseScored: false,
-                          options: [
-                            'Strongly Disagree',
-                            'Disagree',
-                            'Neutral',
-                            'Agree',
-                            'Strongly Agree',
-                          ],
+                          reverseScored: qReverseScored,
+                          options:
+                            parsedOptions.length >= 2
+                              ? parsedOptions
+                              : [
+                                  'Strongly Disagree',
+                                  'Disagree',
+                                  'Neutral',
+                                  'Agree',
+                                  'Strongly Agree',
+                                ],
+                          expectedOptionIndex:
+                            qExpectedIdx === 'none'
+                              ? undefined
+                              : Number(qExpectedIdx),
                         },
                       })
-                    }
+                    }}
                   >
                     Save Question
                   </Button>
@@ -542,6 +616,93 @@ export function PsychometricHub() {
             </CardContent>
           </Card>
         </div>
+        )}
+
+        {activeTab === 'assignments' && (
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="font-heading text-lg">
+                Assign Template to Job or Candidate
+              </CardTitle>
+              <CardDescription>
+                Attach{' '}
+                <span className="font-medium text-foreground">
+                  {activeTemplate?.name ?? 'selected template'}
+                </span>{' '}
+                to a Job ID or Candidate Email.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 max-w-xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label>Target Type</Label>
+                  <Select
+                    value={assignTargetType}
+                    onValueChange={(v) =>
+                      setAssignTargetType(v as 'JOB' | 'CANDIDATE')
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="JOB">Job</SelectItem>
+                      <SelectItem value="CANDIDATE">Candidate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="assign-id">
+                    {assignTargetType === 'JOB' ? 'Job ID' : 'Candidate Email'}
+                  </Label>
+                  <Input
+                    id="assign-id"
+                    placeholder={
+                      assignTargetType === 'JOB'
+                        ? 'e.g., job-123'
+                        : 'candidate@example.com'
+                    }
+                    value={assignTargetId}
+                    onChange={(e) => setAssignTargetId(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="assign-enabled"
+                  type="checkbox"
+                  checked={assignEnabled}
+                  onChange={(e) => setAssignEnabled(e.target.checked)}
+                  className="h-4 w-4 accent-primary"
+                />
+                <Label htmlFor="assign-enabled">
+                  Enable Psychometric Assessment
+                </Label>
+              </div>
+              <div>
+                <Button
+                  disabled={
+                    !assignTargetId.trim() ||
+                    saveAssignmentMutation.isPending
+                  }
+                  onClick={() =>
+                    saveAssignmentMutation.mutate({
+                      data: {
+                        targetType: assignTargetType,
+                        targetId: assignTargetId.trim(),
+                        enabled: assignEnabled,
+                        templateId: activeTemplate?.id,
+                        timeLimitMinutes: activeTemplate?.timeLimitMinutes,
+                      },
+                    })
+                  }
+                  className="active:scale-[0.98] transition-transform"
+                >
+                  Save Assignment
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

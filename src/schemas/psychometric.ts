@@ -23,6 +23,7 @@ export const psychometricQuestionSchema = z.object({
   traitId: z.string().min(1, 'Trait mapping is required'),
   reverseScored: z.boolean().default(false),
   options: z.array(z.string().min(1)).min(2, 'At least 2 options are required'),
+  expectedOptionIndex: z.number().int().min(0).optional(),
 })
 
 export const psychometricAssignmentSchema = z.object({
