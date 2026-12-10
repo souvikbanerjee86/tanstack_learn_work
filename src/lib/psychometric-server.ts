@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { queryOptions } from '@tanstack/react-query'
+import { GoogleAuth } from 'google-auth-library'
 import { API_PATH } from './api-path'
 import type {
   PsychometricQuestion,
@@ -11,6 +12,22 @@ import {
   psychometricQuestionSchema,
   psychometricTemplateSchema,
 } from '@/schemas/psychometric'
+
+const googleAuth = new GoogleAuth()
+
+async function getAuthHeaders(
+  audience: string,
+  extra: Record<string, string> = {},
+): Promise<Record<string, string>> {
+  try {
+    const client = await googleAuth.getIdTokenClient(audience)
+    const headers = await client.getRequestHeaders()
+    const authHeader = headers.get('Authorization')
+    return authHeader ? { ...extra, Authorization: authHeader } : extra
+  } catch {
+    return extra
+  }
+}
 
 const FALLBACK_TEMPLATES: PsychometricTemplate[] = [
   {
@@ -83,8 +100,10 @@ const FALLBACK_QUESTIONS: PsychometricQuestion[] = [
 export const getPsychometricTemplatesFn = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PsychometricTemplate[]> => {
     try {
-      const url = `${API_PATH.PSYCHOMETRIC_TEMPLATES.GET_BASE_URL}${API_PATH.PSYCHOMETRIC_TEMPLATES.PATH_URL}`
-      const res = await fetch(url, { signal: AbortSignal.timeout(2500) })
+      const baseUrl = API_PATH.PSYCHOMETRIC_TEMPLATES.GET_BASE_URL
+      const url = `${baseUrl}${API_PATH.PSYCHOMETRIC_TEMPLATES.PATH_URL}`
+      const headers = await getAuthHeaders(baseUrl)
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(2500) })
       if (!res.ok) return FALLBACK_TEMPLATES
       return (await res.json()) as PsychometricTemplate[]
     } catch {
@@ -96,8 +115,10 @@ export const getPsychometricTemplatesFn = createServerFn({ method: 'GET' }).hand
 export const getPsychometricQuestionsFn = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PsychometricQuestion[]> => {
     try {
-      const url = `${API_PATH.PSYCHOMETRIC_QUESTIONS.GET_BASE_URL}${API_PATH.PSYCHOMETRIC_QUESTIONS.PATH_URL}`
-      const res = await fetch(url, { signal: AbortSignal.timeout(2500) })
+      const baseUrl = API_PATH.PSYCHOMETRIC_QUESTIONS.GET_BASE_URL
+      const url = `${baseUrl}${API_PATH.PSYCHOMETRIC_QUESTIONS.PATH_URL}`
+      const headers = await getAuthHeaders(baseUrl)
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(2500) })
       if (!res.ok) return FALLBACK_QUESTIONS
       return (await res.json()) as PsychometricQuestion[]
     } catch {
@@ -109,11 +130,13 @@ export const getPsychometricQuestionsFn = createServerFn({ method: 'GET' }).hand
 export const createPsychometricTemplateFn = createServerFn({ method: 'POST' })
   .inputValidator(psychometricTemplateSchema)
   .handler(async ({ data }) => {
-    const url = `${API_PATH.PSYCHOMETRIC_TEMPLATES.GET_BASE_URL}${API_PATH.PSYCHOMETRIC_TEMPLATES.PATH_URL}`
+    const baseUrl = API_PATH.PSYCHOMETRIC_TEMPLATES.GET_BASE_URL
+    const url = `${baseUrl}${API_PATH.PSYCHOMETRIC_TEMPLATES.PATH_URL}`
     try {
+      const headers = await getAuthHeaders(baseUrl, { 'Content-Type': 'application/json' })
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(data),
         signal: AbortSignal.timeout(4000),
       })
@@ -127,11 +150,13 @@ export const createPsychometricTemplateFn = createServerFn({ method: 'POST' })
 export const createPsychometricQuestionFn = createServerFn({ method: 'POST' })
   .inputValidator(psychometricQuestionSchema)
   .handler(async ({ data }) => {
-    const url = `${API_PATH.PSYCHOMETRIC_QUESTIONS.GET_BASE_URL}${API_PATH.PSYCHOMETRIC_QUESTIONS.PATH_URL}`
+    const baseUrl = API_PATH.PSYCHOMETRIC_QUESTIONS.GET_BASE_URL
+    const url = `${baseUrl}${API_PATH.PSYCHOMETRIC_QUESTIONS.PATH_URL}`
     try {
+      const headers = await getAuthHeaders(baseUrl, { 'Content-Type': 'application/json' })
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(data),
         signal: AbortSignal.timeout(4000),
       })
@@ -145,11 +170,13 @@ export const createPsychometricQuestionFn = createServerFn({ method: 'POST' })
 export const savePsychometricAssignmentFn = createServerFn({ method: 'POST' })
   .inputValidator(psychometricAssignmentSchema)
   .handler(async ({ data }) => {
-    const url = `${API_PATH.PSYCHOMETRIC_ASSIGNMENTS.GET_BASE_URL}${API_PATH.PSYCHOMETRIC_ASSIGNMENTS.PATH_URL}`
+    const baseUrl = API_PATH.PSYCHOMETRIC_ASSIGNMENTS.GET_BASE_URL
+    const url = `${baseUrl}${API_PATH.PSYCHOMETRIC_ASSIGNMENTS.PATH_URL}`
     try {
+      const headers = await getAuthHeaders(baseUrl, { 'Content-Type': 'application/json' })
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(data),
         signal: AbortSignal.timeout(4000),
       })
@@ -164,8 +191,10 @@ export const getPsychometricResultFn = createServerFn({ method: 'GET' })
   .inputValidator((interviewId: string) => interviewId)
   .handler(async ({ data: interviewId }): Promise<PsychometricResult | null> => {
     try {
-      const url = `${API_PATH.PSYCHOMETRIC_RESULTS.GET_BASE_URL}${API_PATH.PSYCHOMETRIC_RESULTS.PATH_URL}/${interviewId}`
-      const res = await fetch(url, { signal: AbortSignal.timeout(2500) })
+      const baseUrl = API_PATH.PSYCHOMETRIC_RESULTS.GET_BASE_URL
+      const url = `${baseUrl}${API_PATH.PSYCHOMETRIC_RESULTS.PATH_URL}/${interviewId}`
+      const headers = await getAuthHeaders(baseUrl)
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(2500) })
       if (!res.ok) return null
       return (await res.json()) as PsychometricResult
     } catch {
