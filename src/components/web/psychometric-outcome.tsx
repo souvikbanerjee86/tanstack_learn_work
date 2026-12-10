@@ -1,5 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { BrainCircuitIcon, ShieldAlertIcon, ShieldCheckIcon } from 'lucide-react'
+import {
+  BrainCircuitIcon,
+  CheckCircle2Icon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+  XCircleIcon,
+} from 'lucide-react'
 import {
   PolarAngleAxis,
   PolarGrid,
@@ -110,6 +116,53 @@ export function PsychometricOutcome({ interviewId }: { interviewId: string }) {
             </div>
           ))}
         </div>
+
+        {(result.questionResponses?.length ?? 0) > 0 && (
+          <div className="lg:col-span-2 space-y-3 pt-4 border-t border-border/20">
+            <h4 className="text-xs font-black uppercase tracking-[0.15em] text-muted-foreground">
+              Candidate Question Responses
+            </h4>
+            <div className="grid gap-2.5">
+              {result.questionResponses?.map((qr, idx) => (
+                <div
+                  key={qr.questionId}
+                  className="rounded-lg border border-border/20 bg-card/40 p-3 space-y-1.5 text-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium text-foreground">
+                      <span className="font-mono text-xs text-muted-foreground mr-2">
+                        #{idx + 1}
+                      </span>
+                      {qr.prompt}
+                    </p>
+                    <Badge variant="outline" className="text-[10px] shrink-0">
+                      {qr.traitName}
+                    </Badge>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                    <span className="inline-flex items-center gap-1 text-foreground">
+                      {qr.isCorrect === true && (
+                        <CheckCircle2Icon className="h-3.5 w-3.5 text-emerald-500" />
+                      )}
+                      {qr.isCorrect === false && (
+                        <XCircleIcon className="h-3.5 w-3.5 text-destructive" />
+                      )}
+                      Selected:{' '}
+                      <strong className="font-semibold">
+                        {qr.selectedOptionText}
+                      </strong>
+                    </span>
+                    {qr.expectedOptionText && qr.isCorrect === false && (
+                      <span className="text-muted-foreground">
+                        Expected: <strong>{qr.expectedOptionText}</strong>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

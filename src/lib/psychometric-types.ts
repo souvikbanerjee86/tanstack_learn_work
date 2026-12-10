@@ -38,6 +38,18 @@ export interface PsychometricTraitResult {
   percentile?: number
 }
 
+export interface PsychometricQuestionResponse {
+  questionId: string
+  prompt: string
+  type: PsychometricQuestionType
+  traitName: string
+  selectedOptionIndex: number
+  selectedOptionText: string
+  expectedOptionIndex?: number | null
+  expectedOptionText?: string | null
+  isCorrect?: boolean | null
+}
+
 export interface PsychometricResult {
   interviewId: string
   candidateEmail: string
@@ -47,5 +59,6 @@ export interface PsychometricResult {
   completedAt: string
   consistencyFlag: 'CONSISTENT' | 'LOW_VARIANCE' | 'SPEEDING_DETECTED'
   traitResults: PsychometricTraitResult[]
+  questionResponses?: PsychometricQuestionResponse[]
   summary?: string
 }
