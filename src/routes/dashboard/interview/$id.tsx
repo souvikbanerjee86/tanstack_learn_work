@@ -326,7 +326,7 @@ function RouteComponent() {
 
         {/* --- Main Audit Content --- */}
         <div className="relative space-y-8">
-          <PsychometricOutcome interviewId={id} />
+          <PsychometricOutcome interviewId={email ? `${id}_${email}` : id} />
           <Suspense fallback={<InterviewFeedbackSkeleton />}>
             <AnswerOutcome
               email={email}
